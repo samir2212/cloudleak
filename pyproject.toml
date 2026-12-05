@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cloudleak"
+version = "0.1.0"
+description = "Read-only CLI that finds AWS money leaks, prices them in USD/month and gives the exact fix."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "boto3>=1.34",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "moto[ec2]>=5.0",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+cloudleak = "cloudleak.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cloudleak"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
