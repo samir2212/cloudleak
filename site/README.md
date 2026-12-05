@@ -1,5 +1,7 @@
 # CloudLeak landing page
 
+**Live:** https://cloudleak.fredrin.dev (Fredrin Hosting, deploys on every merge to main; app folder: `site/`)
+
 A single static page (Next.js 16 + Tailwind CSS 4), built for Cloudflare Workers with the
 OpenNext adapter. Nothing here is part of the CloudLeak package.
 
@@ -11,8 +13,8 @@ npm run preview        # OpenNext Cloudflare build + local Workers preview
 npm run check:numbers  # after build: every $ figure must come from data/demo.json
 ```
 
-Set `SITE_URL` (e.g. `https://cloudleak.example.com`) at build time so the LinkedIn/Open
-Graph image gets an absolute URL.
+The Open Graph image URL defaults to https://cloudleak.fredrin.dev. Set `SITE_URL` at build time
+to override it (for example on a custom domain).
 
 ## Where the numbers come from
 
