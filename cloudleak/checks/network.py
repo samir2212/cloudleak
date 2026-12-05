@@ -45,7 +45,7 @@ class NetworkCheck(Check):
                     resource_id=alloc,
                     region=region,
                     kind="unassociated_eip",
-                    monthly_cost_usd=monthly_from_hourly("ec2:eip:idle_hour", region),
+                    monthly_cost_usd=round(monthly_from_hourly("ec2:eip:idle_hour", region), 2),
                     fix_cli=(
                         f"aws ec2 release-address --allocation-id {alloc} --region {region}"
                         if addr.get("AllocationId")
@@ -133,7 +133,7 @@ def _lb_finding(lb: dict[str, Any], region: str, short: str, kind: str) -> Findi
         resource_id=arn,
         region=region,
         kind=kind,
-        monthly_cost_usd=monthly_from_hourly(f"elb:{short}:hour", region),
+        monthly_cost_usd=round(monthly_from_hourly(f"elb:{short}:hour", region), 2),
         fix_cli=f"aws elbv2 delete-load-balancer --load-balancer-arn {arn} --region {region}",
         fix_terraform=(
             f"# Delete the aws_lb resource named {lb['LoadBalancerName']!r} (and its listeners "

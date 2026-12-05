@@ -88,7 +88,9 @@ def test_unassociated_eip_is_reported_and_associated_one_is_not(session):
     assert [(f.resource_id, f.kind) for f in findings] == [(idle, "unassociated_eip")]
     f = findings[0]
     assert f.region == REGION
-    assert f.monthly_cost_usd == pytest.approx(monthly_from_hourly("ec2:eip:idle_hour", REGION))
+    assert f.monthly_cost_usd == pytest.approx(
+        round(monthly_from_hourly("ec2:eip:idle_hour", REGION), 2)
+    )
     assert f.fix_cli == f"aws ec2 release-address --allocation-id {idle} --region {REGION}"
     assert "aws_eip" in f.fix_terraform
 
@@ -102,7 +104,9 @@ def test_alb_without_targets_is_reported(session):
         (lb["LoadBalancerArn"], "alb_no_healthy_targets")
     ]
     f = findings[0]
-    assert f.monthly_cost_usd == pytest.approx(monthly_from_hourly("elb:alb:hour", REGION))
+    assert f.monthly_cost_usd == pytest.approx(
+        round(monthly_from_hourly("elb:alb:hour", REGION), 2)
+    )
     assert f.fix_cli == (
         f"aws elbv2 delete-load-balancer --load-balancer-arn {lb['LoadBalancerArn']} "
         f"--region {REGION}"
@@ -137,7 +141,7 @@ def test_idle_nlb_is_priced_from_the_nlb_key(session):
         (lb["LoadBalancerArn"], "nlb_low_traffic")
     ]
     assert findings[0].monthly_cost_usd == pytest.approx(
-        monthly_from_hourly("elb:nlb:hour", REGION)
+        round(monthly_from_hourly("elb:nlb:hour", REGION), 2)
     )
 
 
