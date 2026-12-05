@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudLeak report · $398.21/month</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#14171f;--muted:#5d6472;--line:#e3e6eb;
+--accent:#e5484d;--accent-soft:#fde8e8;--code-bg:#0f1720;--code-fg:#e6edf3;--chip:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1016;--card:#161a22;--fg:#e8ebf0;
+--muted:#9aa3b2;--line:#262c37;--accent:#ff6369;--accent-soft:#3a1d20;--code-bg:#0a0d12;
+--chip:#222834}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{font-weight:700;letter-spacing:-.01em;font-size:18px}
+.brand span{color:var(--accent)}
+.muted{color:var(--muted);margin:0;font-size:13px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 32px;
+margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
+flex-wrap:wrap}
+.hero .label{text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600;
+color:var(--muted)}
+.hero .total{font-size:52px;font-weight:750;letter-spacing:-.03em;line-height:1.1;
+color:var(--accent);font-variant-numeric:tabular-nums}
+.hero .total small{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0}
+.stats{display:flex;gap:28px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.group{background:var(--card);border:1px solid var(--line);border-radius:16px;
+padding:22px 24px;margin-bottom:20px}
+.group-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.group-head h2{margin:0;font-size:17px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.subtotal,.cost{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.subtotal{font-size:20px}
+small{font-weight:500;color:var(--muted);font-size:.7em;margin-left:2px}
+.bar{height:6px;background:var(--chip);border-radius:99px;margin:14px 0 6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.findings{list-style:none;margin:0;padding:0}
+.finding{border-top:1px solid var(--line);padding:14px 0}
+.finding:last-child{padding-bottom:0}
+.finding-head{display:flex;align-items:center;gap:10px}
+.rid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;
+overflow-wrap:anywhere}
+.region{background:var(--chip);color:var(--muted);font-size:12px;padding:2px 8px;
+border-radius:99px;white-space:nowrap}
+.cost{margin-left:auto}
+.fixes{display:grid;gap:8px;margin-top:10px}
+.snippet{border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.snippet-head{display:flex;justify-content:space-between;align-items:center;
+padding:6px 8px 6px 12px;color:#9aa3b2;font-size:12px;border-bottom:1px solid #ffffff14}
+.snippet pre{margin:0;padding:10px 12px;overflow-x:auto;color:var(--code-fg);
+font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.copy{background:#ffffff14;color:#e6edf3;border:0;border-radius:6px;padding:4px 10px;
+font:inherit;font-size:12px;cursor:pointer}
+.copy:hover{background:#ffffff26}
+.copy.done{background:#2f9e5a;color:#fff}
+.empty{text-align:center;padding:48px 24px}
+.empty h2{margin:0 0 4px}
+footer{margin-top:32px;text-align:center}
+</style></head><body><main class="wrap"><div class="top"><div class="brand">Cloud<span>Leak</span></div><p class="muted">Generated 2026-12-05 20:22 UTC</p></div><section class="hero"><div><div class="label">Estimated waste</div><div class="total">$398.21<small>/month</small></div><p class="muted">≈ $4,778.52 per year</p></div><div class="stats"><div class="stat"><b>13</b><span class="muted">findings</span></div><div class="stat"><b>13</b><span class="muted">kinds</span></div><div class="stat"><b>1</b><span class="muted">regions</span></div></div></section><section class="group"><header class="group-head"><div><h2>idle-rds-instance</h2><p class="muted">1 finding · 31% of total</p></div><div class="subtotal">$124.83<small>/mo</small></div></header><div class="bar"><span style="width:31.3%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">legacy-reporting-db</code><span class="region">us-east-1</span><span class="cost">$124.83<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s0-0-cli">Copy</button></div><pre><code id="s0-0-cli"># avg CPU 0.8% over 14d: stop it (RDS restarts a stopped instance after 7 days; storage is still billed)
+aws rds stop-db-instance --region us-east-1 --db-instance-identifier legacy-reporting-db</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s0-0-tf">Copy</button></div><pre><code id="s0-0-tf"># in the aws_db_instance managing legacy-reporting-db: no Terraform &#x27;stopped&#x27; state exists for RDS; delete it after a final snapshot, or downsize</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>idle-ec2-instance</h2><p class="muted">1 finding · 18% of total</p></div><div class="subtotal">$70.08<small>/mo</small></div></header><div class="bar"><span style="width:17.6%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">i-c95821db9782ef2cf</code><span class="region">us-east-1</span><span class="cost">$70.08<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s1-0-cli">Copy</button></div><pre><code id="s1-0-cli"># avg CPU 1.2% over 14d: stop it
+aws ec2 stop-instances --region us-east-1 --instance-ids i-c95821db9782ef2cf</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s1-0-tf">Copy</button></div><pre><code id="s1-0-tf">resource &quot;aws_ec2_instance_state&quot; &quot;idle&quot; {
+  instance_id = &quot;i-c95821db9782ef2cf&quot;
+  state       = &quot;stopped&quot;
+}</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>ebs_unattached_volume</h2><p class="muted">1 finding · 13% of total</p></div><div class="subtotal">$50.00<small>/mo</small></div></header><div class="bar"><span style="width:12.6%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">vol-ac224d7190429b78f</code><span class="region">us-east-1</span><span class="cost">$50.00<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s2-0-cli">Copy</button></div><pre><code id="s2-0-cli">aws ec2 create-snapshot --region us-east-1 --volume-id vol-ac224d7190429b78f --description &quot;cloudleak backup of vol-ac224d7190429b78f&quot; &amp;&amp; aws ec2 delete-volume --region us-east-1 --volume-id vol-ac224d7190429b78f</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s2-0-tf">Copy</button></div><pre><code id="s2-0-tf"># Snapshot vol-ac224d7190429b78f first, then remove its aws_ebs_volume block.
+resource &quot;aws_ebs_snapshot&quot; &quot;vol_ac224d7190429b78f_backup&quot; {
+  volume_id = &quot;vol-ac224d7190429b78f&quot;
+}</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>idle_nat_gateways</h2><p class="muted">1 finding · 8% of total</p></div><div class="subtotal">$32.85<small>/mo</small></div></header><div class="bar"><span style="width:8.2%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">nat-e5eb2aaabf99e58a4</code><span class="region">us-east-1</span><span class="cost">$32.85<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s3-0-cli">Copy</button></div><pre><code id="s3-0-cli">aws ec2 delete-nat-gateway --nat-gateway-id nat-e5eb2aaabf99e58a4 --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s3-0-tf">Copy</button></div><pre><code id="s3-0-tf">Remove the aws_nat_gateway resource for nat-e5eb2aaabf99e58a4 (and any aws_route pointing at it via nat_gateway_id), then terraform apply.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>s3_bucket_no_lifecycle</h2><p class="muted">1 finding · 8% of total</p></div><div class="subtotal">$32.26<small>/mo</small></div></header><div class="bar"><span style="width:8.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">acme-clickstream-raw</code><span class="region">us-east-1</span><span class="cost">$32.26<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s4-0-cli">Copy</button></div><pre><code id="s4-0-cli">aws s3api put-bucket-lifecycle-configuration --bucket acme-clickstream-raw --lifecycle-configuration &#x27;{&quot;Rules&quot;:[{&quot;ID&quot;:&quot;cloudleak-intelligent-tiering&quot;,&quot;Status&quot;:&quot;Enabled&quot;,&quot;Filter&quot;:{},&quot;Transitions&quot;:[{&quot;Days&quot;:0,&quot;StorageClass&quot;:&quot;INTELLIGENT_TIERING&quot;}],&quot;AbortIncompleteMultipartUpload&quot;:{&quot;DaysAfterInitiation&quot;:7}}]}&#x27;</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s4-0-tf">Copy</button></div><pre><code id="s4-0-tf">resource &quot;aws_s3_bucket_lifecycle_configuration&quot; &quot;acme_clickstream_raw&quot; {
+  bucket = &quot;acme-clickstream-raw&quot;
+
+  rule {
+    id     = &quot;cloudleak-intelligent-tiering&quot;
+    status = &quot;Enabled&quot;
+    filter {}
+
+    transition {
+      days          = 0
+      storage_class = &quot;INTELLIGENT_TIERING&quot;
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>alb_low_traffic</h2><p class="muted">1 finding · 4% of total</p></div><div class="subtotal">$16.43<small>/mo</small></div></header><div class="bar"><span style="width:4.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-alb/32e22f2ab4787bb5</code><span class="region">us-east-1</span><span class="cost">$16.43<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s5-0-cli">Copy</button></div><pre><code id="s5-0-cli">aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-alb/32e22f2ab4787bb5 --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s5-0-tf">Copy</button></div><pre><code id="s5-0-tf"># Delete the aws_lb resource named &#x27;quiet-alb&#x27; (and its listeners and target groups), then run `terraform apply`.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>alb_no_healthy_targets</h2><p class="muted">1 finding · 4% of total</p></div><div class="subtotal">$16.43<small>/mo</small></div></header><div class="bar"><span style="width:4.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-alb-no-targets/5e538f2b7b25d8e9</code><span class="region">us-east-1</span><span class="cost">$16.43<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s6-0-cli">Copy</button></div><pre><code id="s6-0-cli">aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-alb-no-targets/5e538f2b7b25d8e9 --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s6-0-tf">Copy</button></div><pre><code id="s6-0-tf"># Delete the aws_lb resource named &#x27;old-alb-no-targets&#x27; (and its listeners and target groups), then run `terraform apply`.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>nlb_low_traffic</h2><p class="muted">1 finding · 4% of total</p></div><div class="subtotal">$16.43<small>/mo</small></div></header><div class="bar"><span style="width:4.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-nlb/5915c990f0b5f245</code><span class="region">us-east-1</span><span class="cost">$16.43<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s7-0-cli">Copy</button></div><pre><code id="s7-0-cli">aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-nlb/5915c990f0b5f245 --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s7-0-tf">Copy</button></div><pre><code id="s7-0-tf"># Delete the aws_lb resource named &#x27;quiet-nlb&#x27; (and its listeners and target groups), then run `terraform apply`.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>nlb_no_healthy_targets</h2><p class="muted">1 finding · 4% of total</p></div><div class="subtotal">$16.43<small>/mo</small></div></header><div class="bar"><span style="width:4.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-nlb-no-targets/421f0e61c1569e4b</code><span class="region">us-east-1</span><span class="cost">$16.43<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s8-0-cli">Copy</button></div><pre><code id="s8-0-cli">aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-nlb-no-targets/421f0e61c1569e4b --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s8-0-tf">Copy</button></div><pre><code id="s8-0-tf"># Delete the aws_lb resource named &#x27;old-nlb-no-targets&#x27; (and its listeners and target groups), then run `terraform apply`.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>ebs_old_snapshot</h2><p class="muted">1 finding · 3% of total</p></div><div class="subtotal">$12.50<small>/mo</small></div></header><div class="bar"><span style="width:3.1%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">snap-2e5c4069ff26a726f</code><span class="region">us-east-1</span><span class="cost">$12.50<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s9-0-cli">Copy</button></div><pre><code id="s9-0-cli">aws ec2 delete-snapshot --region us-east-1 --snapshot-id snap-2e5c4069ff26a726f</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s9-0-tf">Copy</button></div><pre><code id="s9-0-tf"># Remove the aws_ebs_snapshot block that manages snap-2e5c4069ff26a726f, then terraform apply.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>logs-no-retention</h2><p class="muted">1 finding · 1% of total</p></div><div class="subtotal">$5.40<small>/mo</small></div></header><div class="bar"><span style="width:1.4%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">/aws/lambda/orders-api-debug</code><span class="region">us-east-1</span><span class="cost">$5.40<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s10-0-cli">Copy</button></div><pre><code id="s10-0-cli">aws logs put-retention-policy --region us-east-1 --log-group-name &#x27;/aws/lambda/orders-api-debug&#x27; --retention-in-days 30</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s10-0-tf">Copy</button></div><pre><code id="s10-0-tf">resource &quot;aws_cloudwatch_log_group&quot; &quot;this&quot; {
+  name              = &quot;/aws/lambda/orders-api-debug&quot;
+  retention_in_days = 30
+}</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>unassociated_eip</h2><p class="muted">1 finding · 1% of total</p></div><div class="subtotal">$3.65<small>/mo</small></div></header><div class="bar"><span style="width:0.9%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">eipalloc-d67c21721f7b9fe2a</code><span class="region">us-east-1</span><span class="cost">$3.65<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s11-0-cli">Copy</button></div><pre><code id="s11-0-cli">aws ec2 release-address --allocation-id eipalloc-d67c21721f7b9fe2a --region us-east-1</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s11-0-tf">Copy</button></div><pre><code id="s11-0-tf"># Delete the aws_eip resource for 127.103.126.69 (eipalloc-d67c21721f7b9fe2a), then run `terraform apply`.</code></pre></div></div></li></ol></section><section class="group"><header class="group-head"><div><h2>s3_incomplete_multipart_uploads</h2><p class="muted">1 finding · 0% of total</p></div><div class="subtotal">$0.92<small>/mo</small></div></header><div class="bar"><span style="width:0.2%"></span></div><ol class="findings"><li class="finding"><div class="finding-head"><code class="rid">acme-video-uploads</code><span class="region">us-east-1</span><span class="cost">$0.92<small>/mo</small></span></div><div class="fixes"><div class="snippet"><div class="snippet-head"><span>AWS CLI</span><button type="button" class="copy" data-copy="s12-0-cli">Copy</button></div><pre><code id="s12-0-cli"># replaces the whole config: merge with existing rules first
+aws s3api put-bucket-lifecycle-configuration --bucket acme-video-uploads --lifecycle-configuration &#x27;{&quot;Rules&quot;:[{&quot;ID&quot;:&quot;cloudleak-abort-multipart&quot;,&quot;Status&quot;:&quot;Enabled&quot;,&quot;Filter&quot;:{},&quot;AbortIncompleteMultipartUpload&quot;:{&quot;DaysAfterInitiation&quot;:7}}]}&#x27;</code></pre></div><div class="snippet"><div class="snippet-head"><span>Terraform</span><button type="button" class="copy" data-copy="s12-0-tf">Copy</button></div><pre><code id="s12-0-tf">resource &quot;aws_s3_bucket_lifecycle_configuration&quot; &quot;acme_video_uploads&quot; {
+  bucket = &quot;acme-video-uploads&quot;
+
+  rule {
+    id     = &quot;cloudleak-abort-multipart&quot;
+    status = &quot;Enabled&quot;
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}</code></pre></div></div></li></ol></section><footer><p class="muted">CloudLeak is read-only: it changed nothing in your account. Review every fix before running it.</p></footer></main><script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-copy]');if(!b)return;
+  var t=document.getElementById(b.dataset.copy).textContent;
+  function ok(){b.textContent='Copied';b.classList.add('done');
+    setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1500)}
+  function fallback(){var a=document.createElement('textarea');a.value=t;
+    document.body.appendChild(a);a.select();
+    try{document.execCommand('copy');ok()}finally{document.body.removeChild(a)}}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fallback)}
+  else{fallback()}
+});
+</script></body></html>

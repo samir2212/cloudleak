@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Source for public/og.png (1200x630). Re-render with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --window-size=1200,630 --screenshot=public/og.png scripts/og.html
+     The figures are from data/demo.json (cloudleak scan --demo). -->
+<html lang="en"><head><meta charset="utf-8"><title>CloudLeak preview</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+background:linear-gradient(180deg,#fdeeee 0%,#fff 70%);color:#14171f;display:flex;align-items:center;padding:0 72px;gap:56px}
+.left{flex:1}
+.brand{font-size:34px;font-weight:800;letter-spacing:-.02em}.brand span{color:#e5484d}
+h1{margin-top:28px;font-size:58px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+h1 span{color:#c42b31}
+p{margin-top:24px;font-size:24px;color:#4b5262;line-height:1.35}
+.card{width:440px;background:#fff;border:1px solid #e3e6eb;border-radius:24px;padding:36px;box-shadow:0 24px 60px rgba(229,72,77,.18)}
+.label{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4b5262}
+.total{margin-top:6px;font-size:74px;font-weight:800;letter-spacing:-.04em;color:#e5484d;font-variant-numeric:tabular-nums}
+.total small{font-size:24px;color:#4b5262;font-weight:500;letter-spacing:0}
+.year{margin-top:4px;font-size:19px;color:#4b5262}
+.stats{display:flex;gap:36px;margin-top:28px;padding-top:24px;border-top:1px solid #e3e6eb}
+.stats b{display:block;font-size:32px}.stats span{font-size:16px;color:#4b5262}
+</style></head><body>
+<div class="left">
+  <div class="brand">Cloud<span>Leak</span></div>
+  <h1>Find the money your AWS account is <span>leaking</span>.</h1>
+  <p>Read-only CLI. Every leak priced in USD/month, with the exact CLI and Terraform fix.</p>
+</div>
+<div class="card">
+  <div class="label">Estimated waste · demo</div>
+  <div class="total">$398.21<small>/month</small></div>
+  <div class="year">≈ $4,778.52 per year</div>
+  <div class="stats"><div><b>13</b><span>findings</span></div><div><b>13</b><span>kinds</span></div><div><b>1</b><span>region</span></div></div>
+</div>
+</body></html>
