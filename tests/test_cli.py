@@ -7,7 +7,10 @@ from cloudleak.cli import app
 runner = CliRunner()
 
 
-def test_scan_json_with_no_checks_prints_empty_list():
+def test_scan_json_with_no_checks_prints_empty_list(monkeypatch):
+    from cloudleak import cli
+
+    monkeypatch.setattr(cli, "all_checks", lambda: [])
     result = runner.invoke(app, ["scan", "--regions", "all", "--format", "json"])
     assert result.exit_code == 0
     assert json.loads(result.stdout) == []
