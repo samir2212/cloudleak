@@ -1,0 +1,106 @@
+[
+  {
+    "resource_id": "i-c95821db9782ef2cf",
+    "region": "us-east-1",
+    "kind": "idle-ec2-instance",
+    "monthly_cost_usd": 70.08,
+    "fix_cli": "# avg CPU 1.2% over 14d: stop it\naws ec2 stop-instances --region us-east-1 --instance-ids i-c95821db9782ef2cf",
+    "fix_terraform": "resource \"aws_ec2_instance_state\" \"idle\" {\n  instance_id = \"i-c95821db9782ef2cf\"\n  state       = \"stopped\"\n}"
+  },
+  {
+    "resource_id": "legacy-reporting-db",
+    "region": "us-east-1",
+    "kind": "idle-rds-instance",
+    "monthly_cost_usd": 124.83,
+    "fix_cli": "# avg CPU 0.8% over 14d: stop it (RDS restarts a stopped instance after 7 days; storage is still billed)\naws rds stop-db-instance --region us-east-1 --db-instance-identifier legacy-reporting-db",
+    "fix_terraform": "# in the aws_db_instance managing legacy-reporting-db: no Terraform 'stopped' state exists for RDS; delete it after a final snapshot, or downsize"
+  },
+  {
+    "resource_id": "vol-ac224d7190429b78f",
+    "region": "us-east-1",
+    "kind": "ebs_unattached_volume",
+    "monthly_cost_usd": 50.0,
+    "fix_cli": "aws ec2 create-snapshot --region us-east-1 --volume-id vol-ac224d7190429b78f --description \"cloudleak backup of vol-ac224d7190429b78f\" && aws ec2 delete-volume --region us-east-1 --volume-id vol-ac224d7190429b78f",
+    "fix_terraform": "# Snapshot vol-ac224d7190429b78f first, then remove its aws_ebs_volume block.\nresource \"aws_ebs_snapshot\" \"vol_ac224d7190429b78f_backup\" {\n  volume_id = \"vol-ac224d7190429b78f\"\n}"
+  },
+  {
+    "resource_id": "snap-2e5c4069ff26a726f",
+    "region": "us-east-1",
+    "kind": "ebs_old_snapshot",
+    "monthly_cost_usd": 12.5,
+    "fix_cli": "aws ec2 delete-snapshot --region us-east-1 --snapshot-id snap-2e5c4069ff26a726f",
+    "fix_terraform": "# Remove the aws_ebs_snapshot block that manages snap-2e5c4069ff26a726f, then terraform apply."
+  },
+  {
+    "resource_id": "/aws/lambda/orders-api-debug",
+    "region": "us-east-1",
+    "kind": "logs-no-retention",
+    "monthly_cost_usd": 5.4,
+    "fix_cli": "aws logs put-retention-policy --region us-east-1 --log-group-name '/aws/lambda/orders-api-debug' --retention-in-days 30",
+    "fix_terraform": "resource \"aws_cloudwatch_log_group\" \"this\" {\n  name              = \"/aws/lambda/orders-api-debug\"\n  retention_in_days = 30\n}"
+  },
+  {
+    "resource_id": "nat-e5eb2aaabf99e58a4",
+    "region": "us-east-1",
+    "kind": "idle_nat_gateways",
+    "monthly_cost_usd": 32.85,
+    "fix_cli": "aws ec2 delete-nat-gateway --nat-gateway-id nat-e5eb2aaabf99e58a4 --region us-east-1",
+    "fix_terraform": "Remove the aws_nat_gateway resource for nat-e5eb2aaabf99e58a4 (and any aws_route pointing at it via nat_gateway_id), then terraform apply."
+  },
+  {
+    "resource_id": "eipalloc-d67c21721f7b9fe2a",
+    "region": "us-east-1",
+    "kind": "unassociated_eip",
+    "monthly_cost_usd": 3.65,
+    "fix_cli": "aws ec2 release-address --allocation-id eipalloc-d67c21721f7b9fe2a --region us-east-1",
+    "fix_terraform": "# Delete the aws_eip resource for 127.103.126.69 (eipalloc-d67c21721f7b9fe2a), then run `terraform apply`."
+  },
+  {
+    "resource_id": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-alb-no-targets/5e538f2b7b25d8e9",
+    "region": "us-east-1",
+    "kind": "alb_no_healthy_targets",
+    "monthly_cost_usd": 16.43,
+    "fix_cli": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-alb-no-targets/5e538f2b7b25d8e9 --region us-east-1",
+    "fix_terraform": "# Delete the aws_lb resource named 'old-alb-no-targets' (and its listeners and target groups), then run `terraform apply`."
+  },
+  {
+    "resource_id": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-alb/32e22f2ab4787bb5",
+    "region": "us-east-1",
+    "kind": "alb_low_traffic",
+    "monthly_cost_usd": 16.43,
+    "fix_cli": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-alb/32e22f2ab4787bb5 --region us-east-1",
+    "fix_terraform": "# Delete the aws_lb resource named 'quiet-alb' (and its listeners and target groups), then run `terraform apply`."
+  },
+  {
+    "resource_id": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-nlb-no-targets/421f0e61c1569e4b",
+    "region": "us-east-1",
+    "kind": "nlb_no_healthy_targets",
+    "monthly_cost_usd": 16.43,
+    "fix_cli": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/old-nlb-no-targets/421f0e61c1569e4b --region us-east-1",
+    "fix_terraform": "# Delete the aws_lb resource named 'old-nlb-no-targets' (and its listeners and target groups), then run `terraform apply`."
+  },
+  {
+    "resource_id": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-nlb/5915c990f0b5f245",
+    "region": "us-east-1",
+    "kind": "nlb_low_traffic",
+    "monthly_cost_usd": 16.43,
+    "fix_cli": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/quiet-nlb/5915c990f0b5f245 --region us-east-1",
+    "fix_terraform": "# Delete the aws_lb resource named 'quiet-nlb' (and its listeners and target groups), then run `terraform apply`."
+  },
+  {
+    "resource_id": "acme-clickstream-raw",
+    "region": "us-east-1",
+    "kind": "s3_bucket_no_lifecycle",
+    "monthly_cost_usd": 32.26,
+    "fix_cli": "aws s3api put-bucket-lifecycle-configuration --bucket acme-clickstream-raw --lifecycle-configuration '{\"Rules\":[{\"ID\":\"cloudleak-intelligent-tiering\",\"Status\":\"Enabled\",\"Filter\":{},\"Transitions\":[{\"Days\":0,\"StorageClass\":\"INTELLIGENT_TIERING\"}],\"AbortIncompleteMultipartUpload\":{\"DaysAfterInitiation\":7}}]}'",
+    "fix_terraform": "resource \"aws_s3_bucket_lifecycle_configuration\" \"acme_clickstream_raw\" {\n  bucket = \"acme-clickstream-raw\"\n\n  rule {\n    id     = \"cloudleak-intelligent-tiering\"\n    status = \"Enabled\"\n    filter {}\n\n    transition {\n      days          = 0\n      storage_class = \"INTELLIGENT_TIERING\"\n    }\n\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n}"
+  },
+  {
+    "resource_id": "acme-video-uploads",
+    "region": "us-east-1",
+    "kind": "s3_incomplete_multipart_uploads",
+    "monthly_cost_usd": 0.92,
+    "fix_cli": "# replaces the whole config: merge with existing rules first\naws s3api put-bucket-lifecycle-configuration --bucket acme-video-uploads --lifecycle-configuration '{\"Rules\":[{\"ID\":\"cloudleak-abort-multipart\",\"Status\":\"Enabled\",\"Filter\":{},\"AbortIncompleteMultipartUpload\":{\"DaysAfterInitiation\":7}}]}'",
+    "fix_terraform": "resource \"aws_s3_bucket_lifecycle_configuration\" \"acme_video_uploads\" {\n  bucket = \"acme-video-uploads\"\n\n  rule {\n    id     = \"cloudleak-abort-multipart\"\n    status = \"Enabled\"\n    filter {}\n\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n}"
+  }
+]
