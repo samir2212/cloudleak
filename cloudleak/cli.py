@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import json
 from enum import StrEnum
 from typing import Annotated
@@ -12,6 +11,7 @@ from botocore.exceptions import ClientError
 
 from cloudleak.check import Check, Finding
 from cloudleak.checks import all_checks
+from cloudleak.report import render_html
 
 app = typer.Typer(help="Find AWS money leaks. Read-only.", no_args_is_help=True)
 
@@ -67,20 +67,6 @@ def render_table(findings: list[Finding]) -> str:
     return "\n".join(lines)
 
 
-def render_html(findings: list[Finding]) -> str:
-    cols = ["resource_id", "region", "kind", "monthly_cost_usd", "fix_cli", "fix_terraform"]
-    head = "".join(f"<th>{c}</th>" for c in cols)
-    body = "".join(
-        "<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in f.to_dict().values()) + "</tr>"
-        for f in findings
-    )
-    return (
-        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>CloudLeak report</title>'
-        "</head><body><h1>CloudLeak report</h1>"
-        f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></body></html>"
-    )
-
-
 @app.command()
 def scan(
     regions: Annotated[
@@ -93,7 +79,7 @@ def scan(
     if format is OutputFormat.json:
         typer.echo(json.dumps([f.to_dict() for f in findings], indent=2))
     elif format is OutputFormat.html:
-        typer.echo(render_html(findings))
+        typer.echo(render_html(findings), nl=False)
     else:
         typer.echo(render_table(findings))
 
