@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cloudleak"
-version = "0.1.0"
+version = "1.0.0"
 description = "Read-only CLI that finds AWS money leaks, prices them in USD/month and gives the exact fix."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,6 +15,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# `cloudleak scan --demo` runs against moto's in-memory AWS.
+demo = [
+    "moto[ec2,s3,logs,cloudwatch,elbv2,rds]>=5.0",
+]
 dev = [
     "moto[ec2,s3,logs,cloudwatch,elbv2,rds]>=5.0",
     "pytest>=8.0",

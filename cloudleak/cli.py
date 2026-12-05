@@ -35,12 +35,13 @@ def resolve_regions(session, regions: str) -> list[str]:
     return sorted(r["RegionName"] for r in resp["Regions"])
 
 
-def run_checks(checks: list[Check], regions: str) -> list[Finding]:
+def run_checks(checks: list[Check], regions: str, session=None) -> list[Finding]:
     if not checks:
         return []
-    import boto3
+    if session is None:
+        import boto3
 
-    session = boto3.Session()
+        session = boto3.Session()
     findings: list[Finding] = []
     for region in resolve_regions(session, regions):
         for check in checks:
@@ -67,15 +68,36 @@ def render_table(findings: list[Finding]) -> str:
     return "\n".join(lines)
 
 
+def _demo_findings() -> list[Finding]:
+    from cloudleak.demo import DEMO_REGION, DemoUnavailable, demo_session
+
+    try:
+        with demo_session() as session:
+            return run_checks(all_checks(), DEMO_REGION, session=session)
+    except DemoUnavailable as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from None
+
+
 @app.command()
 def scan(
     regions: Annotated[
         str, typer.Option(help="'all' or a comma-separated list of regions.")
     ] = "all",
     format: Annotated[OutputFormat, typer.Option(help="Output format.")] = OutputFormat.table,
+    demo: Annotated[
+        bool,
+        typer.Option(
+            help="Scan a built-in fake AWS account (moto) seeded with one leak of every kind. "
+            "Needs no AWS account or credentials; --regions is ignored."
+        ),
+    ] = False,
 ) -> None:
     """Scan AWS for money leaks."""
-    findings = run_checks(all_checks(), regions)
+    if demo:
+        findings = _demo_findings()
+    else:
+        findings = run_checks(all_checks(), regions)
     if format is OutputFormat.json:
         typer.echo(json.dumps([f.to_dict() for f in findings], indent=2))
     elif format is OutputFormat.html:
