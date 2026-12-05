@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "moto[ec2]>=5.0",
+    "moto[ec2,s3,logs,cloudwatch,elbv2,rds]>=5.0",
     "pytest>=8.0",
     "ruff>=0.6",
 ]
