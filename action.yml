@@ -1,0 +1,115 @@
+name: CloudLeak
+description: Find AWS money leaks (read-only), price them in USD/month and post the fixes to the job summary.
+author: CloudLeak contributors
+branding:
+  icon: dollar-sign
+  color: green
+
+inputs:
+  role-to-assume:
+    description: >-
+      ARN of an IAM role to assume with GitHub OIDC (needs `permissions: id-token: write`).
+      Leave empty if AWS credentials are already configured earlier in the job.
+    required: false
+    default: ""
+  aws-region:
+    description: Region used for the OIDC session and for listing regions.
+    required: false
+    default: us-east-1
+  regions:
+    description: "'all' or a comma-separated list of regions to scan."
+    required: false
+    default: all
+  python-version:
+    description: Python version used to run CloudLeak.
+    required: false
+    default: "3.12"
+
+outputs:
+  findings-count:
+    description: Number of leaks found.
+    value: ${{ steps.summary.outputs.findings-count }}
+  total-monthly-usd:
+    description: Total estimated waste in USD/month.
+    value: ${{ steps.summary.outputs.total-monthly-usd }}
+  report-path:
+    description: Path to the JSON report written by `cloudleak scan --format json`.
+    value: ${{ steps.scan.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Configure AWS credentials (OIDC)
+      if: inputs.role-to-assume != ''
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ inputs.role-to-assume }}
+        role-session-name: cloudleak-${{ github.run_id }}
+        aws-region: ${{ inputs.aws-region }}
+
+    - name: Install CloudLeak
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        AWS_DEFAULT_REGION: ${{ inputs.aws-region }}
+        CLOUDLEAK_REGIONS: ${{ inputs.regions }}
+      run: |
+        report="$RUNNER_TEMP/cloudleak-report.json"
+        cloudleak scan --regions "$CLOUDLEAK_REGIONS" --format json > "$report"
+        echo "report-path=$report" >> "$GITHUB_OUTPUT"
+
+    - name: Write job summary
+      id: summary
+      shell: bash
+      env:
+        CLOUDLEAK_REPORT: ${{ steps.scan.outputs.report-path }}
+      run: |
+        python - <<'PY'
+        import json
+        import os
+
+        with open(os.environ["CLOUDLEAK_REPORT"]) as fh:
+            findings = json.load(fh)
+        findings.sort(key=lambda f: f["monthly_cost_usd"], reverse=True)
+        total = sum(f["monthly_cost_usd"] for f in findings)
+
+
+        def cell(value):
+            return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+        lines = ["## CloudLeak report", ""]
+        if not findings:
+            lines.append("No leaks found. :tada:")
+        else:
+            lines += [
+                f"**{len(findings)} leaks · ${total:,.2f}/month · ${total * 12:,.2f}/year**",
+                "",
+                "| Resource | Region | Kind | USD/month | Fix (CLI) |",
+                "|---|---|---|---:|---|",
+            ]
+            for f in findings:
+                lines.append(
+                    f"| `{cell(f['resource_id'])}` | {cell(f['region'])} | {cell(f['kind'])} "
+                    f"| {f['monthly_cost_usd']:,.2f} | `{cell(f['fix_cli'])}` |"
+                )
+            lines += ["", "<details><summary>Terraform fixes</summary>", ""]
+            for f in findings:
+                lines += [f"**{f['resource_id']}**", "", "```hcl", f["fix_terraform"], "```", ""]
+            lines.append("</details>")
+
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+            fh.write("\n".join(lines) + "\n")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+            fh.write(f"findings-count={len(findings)}\n")
+            fh.write(f"total-monthly-usd={total:.2f}\n")
+        PY
