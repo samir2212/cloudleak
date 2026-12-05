@@ -8,6 +8,7 @@ from enum import StrEnum
 from typing import Annotated
 
 import typer
+from botocore.exceptions import ClientError
 
 from cloudleak.check import Check, Finding
 from cloudleak.checks import all_checks
@@ -43,7 +44,12 @@ def run_checks(checks: list[Check], regions: str) -> list[Finding]:
     findings: list[Finding] = []
     for region in resolve_regions(session, regions):
         for check in checks:
-            findings.extend(check.run(session, region))
+            try:
+                findings.extend(check.run(session, region))
+            except ClientError as exc:
+                code = exc.response.get("Error", {}).get("Code", "ClientError")
+                name = check.name or type(check).__name__
+                typer.echo(f"warning: {name} skipped in {region}: {code}: {exc}", err=True)
     return findings
 
 
